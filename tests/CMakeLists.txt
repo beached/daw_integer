@@ -134,3 +134,8 @@ add_test( NAME integer_try_test_bin COMMAND integer_try_test_bin )
 add_executable( integer_bits_test_bin src/daw_integers_bits_test.cpp )
 target_link_libraries( integer_bits_test_bin PRIVATE daw_integer_test_lib )
 add_test( NAME integer_bits_test_bin COMMAND integer_bits_test_bin )
+
+# Built with the tests, but intentionally not registered with CTest.
+add_executable( integer_ops_benchmark_bin
+                src/daw_integers_ops_benchmark.cpp )
+target_link_libraries( integer_ops_benchmark_bin PRIVATE daw_integer_test_lib )
