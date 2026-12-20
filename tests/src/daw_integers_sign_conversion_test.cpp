@@ -58,6 +58,25 @@ static_assert( daw::u8( scoped_u64::big, daw::u8::unchecked ) ==
 static_assert( daw::u8( scoped_i8::neg, daw::u8::unchecked ) ==
                daw::u8::max( ) );
 
+// Strong integer enums such as daw::UInt64 are integral per daw::is_integral_v
+// and must take the integer constructors rather than being ambiguous with the
+// enum constructors.  daw_json_link parses into daw::UInt64 and casts to the
+// result type
+static_assert( std::is_enum_v<daw::UInt64> and daw::is_integral_v<daw::UInt64> );
+static_assert( std::is_constructible_v<daw::u32, daw::UInt64> );
+static_assert( std::is_constructible_v<daw::i64, daw::UInt64> );
+static_assert( std::is_constructible_v<daw::u64, daw::UInt64> );
+static_assert( std::is_constructible_v<daw::u32, daw::UInt64,
+                                       daw::u32::unchecked_t> );
+static_assert( std::is_constructible_v<daw::i64, daw::UInt64,
+                                       daw::i64::unchecked_t> );
+static_assert( daw::u32( daw::UInt64{ 123456 } ) == daw::u32( 123456U ) );
+static_assert( daw::i64( daw::UInt64{ 42 } ) == daw::i64( 42 ) );
+static_assert( daw::u64( daw::UInt64{ 0xFFFF'FFFF'FFFF'FFFFULL } ) ==
+               daw::u64::max( ) );
+static_assert( daw::u8( daw::UInt64{ 0x1FF }, daw::u8::unchecked ) ==
+               daw::u8::max( ) );
+
 namespace {
 	template<typename Signed, typename Unsigned>
 	constexpr bool test_casts( ) {
@@ -141,4 +160,12 @@ int main( ) {
 	daw_ensure( error_count == before_enum + 3 );
 	(void)daw::u8( scoped_i8::pos );
 	daw_ensure( error_count == before_enum + 3 );
+
+	// Out of range strong integer enum values take the checked integer path
+	(void)daw::u32( daw::UInt64{ 0x1'0000'0000ULL } );
+	daw_ensure( error_count == before_enum + 4 );
+	(void)daw::i64( daw::UInt64{ 0x8000'0000'0000'0000ULL } );
+	daw_ensure( error_count == before_enum + 5 );
+	(void)daw::u32( daw::UInt64{ 0xFFFF'FFFFULL } );
+	daw_ensure( error_count == before_enum + 5 );
 }

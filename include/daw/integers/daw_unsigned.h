@@ -167,12 +167,12 @@ namespace daw::integers::inline DAW_INTEGER_VER::uint_impl {
 		/// @brief Construct from an enum's underlying value.  Always explicit and
 		/// range checked when the underlying type does not always fit
 		template<typename E>
-		requires std::is_enum_v<E> //
+		requires( std::is_enum_v<E> and not daw::is_integral_v<E> ) //
 		DAW_ATTRIB_INLINE constexpr explicit unsigned_integer( E e )
 		  : unsigned_integer( static_cast<std::underlying_type_t<E>>( e ) ) {}
 
 		template<typename E>
-		requires std::is_enum_v<E> //
+		requires( std::is_enum_v<E> and not daw::is_integral_v<E> ) //
 		DAW_ATTRIB_INLINE constexpr explicit unsigned_integer( E e, unchecked_t )
 		  : m_private{ as<value_type>(
 		      static_cast<std::underlying_type_t<E>>( e ) ) } {}
